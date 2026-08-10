@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="mbot_gpu_world">
+    <!-- 第5章: GPU 加速物理仿真(dart + gpu) -->
+    <physics name="ignition_physics" type="ignition_physics">
+      <engine>
+        <type>dart</type>
+        <gpu>true</gpu>
+      </engine>
+    </physics>
+    <!-- 地面 -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/ground_plane</uri>
+    </include>
+    <!-- 光照 -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/sun</uri>
+    </include>
+  </world>
+</sdf>
