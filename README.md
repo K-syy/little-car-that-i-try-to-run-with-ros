@@ -60,6 +60,12 @@ ros2 run mbot_gazebo digital_twin_node
 ros2 run mbot_gazebo qos_example
 ```
 
+## ⚠️ 已知问题(环境 bug)
+
+本机 `ros-jazzy-gz-ros2-control` 1.2.19 存在上游已知 bug:`GazeboSimSystem::initSim`
+在加载关节时对 Gazebo 组件无条件解引用导致段错误(官方 demo 同样崩溃,见
+`mbot_gazebo/docs/known_issue_gz_ros2_control_segfault.md`)。**等该包修复/重建后可正常运行。**
+
 ## 与教程原文的差异说明
 1. **传感器插件**: 教程使用 `libgz_ros_ray_sensor.so` / `libgz_ros_camera.so`(旧版 Gazebo 写法),
    本仓库按 Gazebo Harmonic 原生实现: `gpu_lidar` / `camera` 传感器 + `ros_gz_bridge` 桥接。
