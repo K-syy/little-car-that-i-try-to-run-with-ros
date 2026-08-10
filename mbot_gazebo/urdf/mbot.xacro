@@ -2,9 +2,8 @@
 <robot name="mbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- ============ 命名空间参数(第4章:多机器人协同仿真) ============ -->
-  <xacro:arg name="robot_name" default="mbot"/>
-  <!-- 前缀: "mbot/" 或 "robot1/" 等,由 robot_name 决定 -->
-  <xacro:property name="ns_prefix" value="$(arg robot_name)/"/>
+  <!-- 单机模型: 无命名空间前缀。
+       多机场景由 multi_robot.launch.py 在 Python 侧对 URDF 字符串统一加前缀。 -->
 
   <!-- ============ 参数(第2章:基础仿真环境搭建) ============ -->
   <xacro:property name="base_radius" value="0.2"/>
@@ -12,7 +11,7 @@
   <xacro:property name="wheel_length" value="0.025"/>
 
   <!-- ============ 底盘 base_link ============ -->
-  <link name="${ns_prefix}base_link">
+  <link name="base_link">
     <visual>
       <geometry>
         <cylinder length="0.16" radius="${base_radius}"/>
@@ -34,7 +33,7 @@
 
   <!-- ============ 轮子宏定义 ============ -->
   <xacro:macro name="wheel" params="prefix reflect">
-    <link name="${ns_prefix}${prefix}_wheel">
+    <link name="${prefix}_wheel">
       <visual>
         <geometry>
           <cylinder radius="${wheel_radius}" length="${wheel_length}"/>
@@ -54,11 +53,13 @@
       </inertial>
     </link>
 
-    <joint name="${ns_prefix}${prefix}_wheel_joint" type="continuous">
-      <parent link="${ns_prefix}base_link"/>
-      <child link="${ns_prefix}${prefix}_wheel"/>
+    <joint name="${prefix}_wheel_joint" type="revolute">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel"/>
       <origin xyz="0 ${reflect*0.19} -0.05" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
+      <dynamics damping="0.2"/>
+      <limit lower="-100000" upper="100000" effort="10" velocity="10"/>
     </joint>
   </xacro:macro>
 
@@ -66,31 +67,52 @@
   <xacro:wheel prefix="right" reflect="-1"/>
 
 
+  <!-- ============ ros2_control 硬件接口(第2章) ============ -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity">
+        <param name="min">-10</param>
+        <param name="max">10</param>
+      </command_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
   <!-- ============ Gazebo 控制插件(第2章) ============ -->
   <gazebo>
-    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSystem">
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(find mbot_gazebo)/config/controllers.yaml</parameters>
     </plugin>
   </gazebo>
 
 
   <!-- ============ 传感器:激光雷达(第3章) ============ -->
-  <link name="${ns_prefix}laser_link">
+  <link name="laser_link">
     <visual>
       <geometry>
         <cylinder length="0.05" radius="0.05"/>
       </geometry>
     </visual>
   </link>
-  <joint name="${ns_prefix}laser_joint" type="fixed">
-    <parent link="${ns_prefix}base_link"/>
-    <child link="${ns_prefix}laser_link"/>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
     <origin xyz="0 0 0.13" rpy="0 0 0"/>
   </joint>
 
   <!-- 传感器仿真与集成: 激光雷达 -->
   <!-- 激光雷达(Gazebo Harmonic 原生 gpu_lidar 传感器,数据经 ros_gz_bridge 桥接) -->
-  <gazebo reference="${ns_prefix}laser_link">
+  <gazebo reference="laser_link">
     <sensor name="laser_sensor" type="gpu_lidar">
       <pose>0 0 0.1 0 0 0</pose>
       <visualize>true</visualize>
@@ -121,21 +143,21 @@
   </gazebo>
 
   <!-- 传感器仿真与集成: 深度相机 -->
-  <link name="${ns_prefix}camera_link">
+  <link name="camera_link">
     <visual>
       <geometry>
         <box size="0.05 0.05 0.05"/>
       </geometry>
     </visual>
   </link>
-  <joint name="${ns_prefix}camera_joint" type="fixed">
-    <parent link="${ns_prefix}base_link"/>
-    <child link="${ns_prefix}camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
     <origin xyz="0.15 0 0.05" rpy="0 0 0"/>
   </joint>
 
   <!-- 深度相机(Gazebo Harmonic 原生 camera 传感器,数据经 ros_gz_bridge 桥接) -->
-  <gazebo reference="${ns_prefix}camera_link">
+  <gazebo reference="camera_link">
     <sensor name="camera_sensor" type="camera">
       <pose>0 0 0 0 0 0</pose>
       <update_rate>10</update_rate>
