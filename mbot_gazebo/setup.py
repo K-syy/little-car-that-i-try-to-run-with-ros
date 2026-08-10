@@ -27,6 +27,7 @@ setup(
             'multi_robot_coordinator = mbot_gazebo.multi_robot_coordinator:main',
             'exploration_node = mbot_gazebo.exploration_node:main',
             'digital_twin_node = mbot_gazebo.digital_twin_node:main',
+            'qos_example = mbot_gazebo.qos_example:main',
         ],
     },
 )
