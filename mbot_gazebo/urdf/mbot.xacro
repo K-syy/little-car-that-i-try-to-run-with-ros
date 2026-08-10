@@ -2,7 +2,8 @@
 <robot name="mbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- ============ 命名空间参数(第4章:多机器人协同仿真) ============ -->
-  <xacro:arg name="robot_name" default="robot1"/>
+  <xacro:arg name="robot_name" default="mbot"/>
+  <!-- 前缀: "mbot/" 或 "robot1/" 等,由 robot_name 决定 -->
   <xacro:property name="ns_prefix" value="$(arg robot_name)/"/>
 
   <!-- ============ 参数(第2章:基础仿真环境搭建) ============ -->
@@ -55,7 +56,7 @@
 
     <joint name="${ns_prefix}${prefix}_wheel_joint" type="continuous">
       <parent link="${ns_prefix}base_link"/>
-      <child link="${prefix}_wheel"/>
+      <child link="${ns_prefix}${prefix}_wheel"/>
       <origin xyz="0 ${reflect*0.19} -0.05" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
     </joint>
@@ -83,7 +84,7 @@
   </link>
   <joint name="${ns_prefix}laser_joint" type="fixed">
     <parent link="${ns_prefix}base_link"/>
-    <child link="laser_link"/>
+    <child link="${ns_prefix}laser_link"/>
     <origin xyz="0 0 0.13" rpy="0 0 0"/>
   </joint>
 
@@ -129,7 +130,7 @@
   </link>
   <joint name="${ns_prefix}camera_joint" type="fixed">
     <parent link="${ns_prefix}base_link"/>
-    <child link="camera_link"/>
+    <child link="${ns_prefix}camera_link"/>
     <origin xyz="0.15 0 0.05" rpy="0 0 0"/>
   </joint>
 

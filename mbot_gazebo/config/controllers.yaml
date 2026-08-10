@@ -4,19 +4,19 @@ controller_manager:
 
     left_wheel_controller:
       type: velocity_controllers/JointVelocityController
-      joints: [left_wheel_joint]
+      joints: [mbot/left_wheel_joint]
 
     right_wheel_controller:
       type: velocity_controllers/JointVelocityController
-      joints: [right_wheel_joint]
+      joints: [mbot/right_wheel_joint]
 
     diff_drive_controller:
       type: diff_drive_controller/DiffDriveController
-      left_wheel_names: ['left_wheel_joint']
-      right_wheel_names: ['right_wheel_joint']
+      left_wheel_names: ['mbot/left_wheel_joint']
+      right_wheel_names: ['mbot/right_wheel_joint']
       wheel_separation: 0.38
       wheel_radius: 0.05
-      base_frame_id: base_link
-      publish_rate: 50.0
+      base_frame_id: mbot/base_link
       odom_frame_id: odom
+      publish_rate: 50.0
       enable_odom_tf: true
