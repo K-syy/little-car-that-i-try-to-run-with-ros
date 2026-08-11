@@ -29,6 +29,7 @@ setup(
             'exploration_node = mbot_gazebo.exploration_node:main',
             'digital_twin_node = mbot_gazebo.digital_twin_node:main',
             'qos_example = mbot_gazebo.qos_example:main',
+            'joint_state_publisher_node = mbot_gazebo.joint_state_publisher_node:main',
         ],
     },
 )
