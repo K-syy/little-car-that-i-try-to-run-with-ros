@@ -6,6 +6,8 @@
 - 模型仍加载进 Gazebo,传感器(/scan /camera)仍桥接
 """
 import os
+import re
+import subprocess
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
@@ -14,6 +16,23 @@ from launch.substitutions import Command, PathJoinSubstitution, LaunchConfigurat
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
+
+
+def _visual_urdf(pkg_share):
+    """生成可视化专用 URDF:剥离 <ros2_control> 与 gz_ros2_control 插件段。
+
+    原因:本机 gz_ros2_control 1.2.19 存在 initSim 段错误(上游 bug),只要模型
+    含该插件,加载进 Gazebo 就会崩溃。可视化场景不需要控制器,故剥离。
+    传感器(gazebo reference 段)保留,激光雷达/相机仍可用。
+    """
+    xacro_path = os.path.join(pkg_share, 'urdf', 'mbot.xacro')
+    urdf = subprocess.run(['xacro', xacro_path], capture_output=True, text=True, check=True).stdout
+    urdf = re.sub(r'<ros2_control.*?</ros2_control>', '', urdf, flags=re.S)
+    urdf = re.sub(
+        r'<gazebo.*?</gazebo>',
+        lambda m: '' if 'gz_ros2_control' in m.group(0) else m.group(0),
+        urdf, flags=re.S)
+    return urdf
 
 
 def generate_launch_description():
@@ -25,9 +44,7 @@ def generate_launch_description():
         executable='robot_state_publisher',
         output='screen',
         parameters=[{
-            'robot_description': ParameterValue(
-                Command(['xacro ', os.path.join(pkg_share, 'urdf', 'mbot.xacro')]),
-                value_type=str),
+            'robot_description': ParameterValue(_visual_urdf(pkg_share), value_type=str),
             'use_sim_time': True,
         }],
     )
